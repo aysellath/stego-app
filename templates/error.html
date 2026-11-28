@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="az">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Xəta</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main>
+  <section class="card">
+    <h2>Xəta</h2>
+    <p>{{ message }}</p>
+    <a class="button" href="{{ url_for('index') }}">Ana səhifəyə qayıt</a>
+  </section>
+</main>
+</body>
+</html>

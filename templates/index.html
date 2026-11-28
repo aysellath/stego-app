@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="az">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Steqanoqrafiya</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <h1>🔒 Steqanoqrafiya</h1>
+  {% if username %}
+    <form method="post" action="{{ url_for('logout') }}" class="inline">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <span class="who">{{ username }}</span>
+      <button type="submit" class="secondary">Çıxış</button>
+    </form>
+  {% endif %}
+</header>
+
+<main>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, msg in messages %}
+      <div class="alert {{ category }}">{{ msg }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  {% if revealed is not none and revealed is defined %}
+    <section class="card result">
+      <h2>Gizli mesaj</h2>
+      {# Avtomatik escape: mesajdakı HTML/JS icra olunmur #}
+      <pre>{{ revealed }}</pre>
+    </section>
+  {% endif %}
+
+  {% if download_name %}
+    <section class="card result">
+      <h2>Fayl hazırdır</h2>
+      <a class="button" href="{{ url_for('download', filename=download_name) }}">⬇ {{ download_name }} yüklə</a>
+    </section>
+  {% endif %}
+
+  {% if not username %}
+    <div class="grid two">
+      <section class="card">
+        <h2>Daxil ol</h2>
+        <form method="post" action="{{ url_for('login') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <label>İstifadəçi adı <input name="username" required autocomplete="username"></label>
+          <label>Şifrə <input name="password" type="password" required autocomplete="current-password"></label>
+          <button type="submit">Daxil ol</button>
+        </form>
+      </section>
+      <section class="card">
+        <h2>Qeydiyyat</h2>
+        <form method="post" action="{{ url_for('register') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <label>İstifadəçi adı <input name="username" required pattern="[A-Za-z0-9_.\-]{3,32}" autocomplete="username"></label>
+          <label>Şifrə (min. 8 simvol) <input name="password" type="password" required minlength="8" autocomplete="new-password"></label>
+          <button type="submit">Qeydiyyatdan keç</button>
+        </form>
+      </section>
+    </div>
+  {% else %}
+    {% for kind, cfg in media.items() %}
+      <section class="card" id="{{ kind }}">
+        <h2>{{ cfg.label }}</h2>
+        <p class="hint">Formatlar: {{ cfg.extensions | sort | join(', ') | upper }} → nəticə: {{ cfg.out_ext | upper }}</p>
+        <div class="grid two">
+          <form method="post" action="{{ url_for('process', kind=kind, action='hide') }}" enctype="multipart/form-data">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <h3>Gizlət</h3>
+            <input type="file" name="file" required accept="{% for e in cfg.extensions %}.{{ e }}{% if not loop.last %},{% endif %}{% endfor %}">
+            <textarea name="message" rows="3" required placeholder="Gizli mesaj..."></textarea>
+            <button type="submit">Gizlət</button>
+          </form>
+          <form method="post" action="{{ url_for('process', kind=kind, action='reveal') }}" enctype="multipart/form-data">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <h3>Çıxar</h3>
+            <input type="file" name="file" required accept="{% for e in cfg.extensions %}.{{ e }}{% if not loop.last %},{% endif %}{% endfor %}">
+            <button type="submit" class="secondary">Mesajı çıxar</button>
+          </form>
+        </div>
+      </section>
+    {% endfor %}
+  {% endif %}
+</main>
+</body>
+</html>

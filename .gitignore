@@ -1,0 +1,16 @@
+# Həssas məlumatlar: GitHub-a heç vaxt getməməlidir
+users.json
+.secret_key
+.env
+uploads/
+Visumantrag*
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Redaktor
+.vscode/
+.idea/
